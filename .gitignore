@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Electron / builders
+out/
+release/
+*.exe
+*.msi
+*.dmg
+*.AppImage
+
+# Env / secrets
+.env
+.env.*

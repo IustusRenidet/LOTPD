@@ -1,0 +1,21 @@
+appId: com.tuempresa.importacionPedimentos
+productName: Importación de pedimentos
+files:
+  - "src/**/*"
+  - "renderer/**/*"
+  - "db/**/*"
+  - "node_modules/**/*"
+asar: true
+publish:
+  provider: github
+  owner: IustusRenidet
+  repo: LOTPD
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true

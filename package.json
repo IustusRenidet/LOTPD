@@ -1,0 +1,26 @@
+{
+  "name": "sae-ltpd-loader",
+  "version": "1.0.0",
+  "main": "src/main.js",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IustusRenidet/LOTPD.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --config electron-builder.yml"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.13.1",
+    "electron-log": "^5.3.0",
+    "electron-updater": "^6.3.0",
+    "node-firebird": "^1.1.9",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}
