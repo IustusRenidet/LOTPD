@@ -9,17 +9,23 @@
   },
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --config electron-builder.yml"
+    "dist": "electron-builder --config electron-builder.yml",
+    "publish": "npm run dist",
+    "release:patch": "npm version patch && npm run publish",
+    "release:minor": "npm version minor && npm run publish",
+    "release:major": "npm version major && npm run publish"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",
     "bootstrap-icons": "^1.13.1",
     "electron-log": "^5.3.0",
     "electron-updater": "^6.3.0",
+    "express": "^5.2.1",
     "node-firebird": "^1.1.9",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "cross-env": "^10.1.0",
     "electron": "^39.0.0",
     "electron-builder": "^25.1.8"
   }

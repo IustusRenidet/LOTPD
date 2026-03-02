@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http://localhost:3002 http://127.0.0.1:3002; img-src 'self' data:;">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Importación de pedimentos</title>
   <link rel="stylesheet" href="../node_modules/bootstrap/dist/css/bootstrap.min.css">
@@ -15,24 +15,25 @@
 
     <ul class="nav nav-tabs" id="mainTabs" role="tablist">
       <li class="nav-item" role="presentation">
-        <button class="nav-link" id="empresas-tab" data-bs-toggle="tab" data-bs-target="#empresas" type="button" role="tab" aria-controls="empresas" aria-selected="false">
-          <i class="bi bi-building"></i> Empresas
+        <button class="nav-link active" id="empresas-tab" data-bs-toggle="tab" data-bs-target="#empresas" type="button" role="tab" aria-controls="empresas" aria-selected="true">
+          <i class="bi bi-building"></i> Empresas<span id="empresas-badge" class="badge bg-secondary ms-2">1</span>
         </button>
       </li>
       <li class="nav-item" role="presentation">
-        <button class="nav-link" id="conexion-tab" data-bs-toggle="tab" data-bs-target="#conexion" type="button" role="tab" aria-controls="conexion" aria-selected="false">
-          <i class="bi bi-database"></i> Conexión
+        <button class="nav-link" id="importacion-tab" data-bs-toggle="tab" data-bs-target="#importacion" type="button" role="tab" aria-controls="importacion" aria-selected="false">
+          <i class="bi bi-file-earmark-excel"></i> Importación<span id="importacion-badge" class="badge bg-secondary ms-2">2</span>
         </button>
       </li>
-      <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="importacion-tab" data-bs-toggle="tab" data-bs-target="#importacion" type="button" role="tab" aria-controls="importacion" aria-selected="true">
-          <i class="bi bi-file-earmark-excel"></i> Importación
-        </button>
+      <li class="nav-item ms-auto">
+        <span id="updBadge" class="badge bg-secondary mt-2">Sin actualizaciones</span>
       </li>
     </ul>
 
     <div class="tab-content mt-4" id="mainTabsContent">
-      <div class="tab-pane fade" id="empresas" role="tabpanel" aria-labelledby="empresas-tab">
+      <div class="tab-pane fade show active" id="empresas" role="tabpanel" aria-labelledby="empresas-tab">
+        <div class="alert alert-info">
+          <strong>Paso 1:</strong> Detecta empresas SAE y valida la conexión automáticamente al seleccionar una.
+        </div>
         <div class="row g-2 align-items-end">
           <div class="col-md-8">
             <label class="form-label">Empresa (carpeta + FDB)</label>
@@ -46,43 +47,23 @@
             <button id="btnPickFdb" class="btn btn-secondary w-100"><i class="bi bi-folder"></i> Elegir FDB…</button>
           </div>
         </div>
-      </div>
-
-      <div class="tab-pane fade" id="conexion" role="tabpanel" aria-labelledby="conexion-tab">
-        <div class="row g-2">
-          <div class="col-md-3">
-            <label class="form-label">Host</label>
-            <input id="host" class="form-control" value="127.0.0.1"/>
-          </div>
-          <div class="col-md-2">
-            <label class="form-label">Puerto</label>
-            <input id="port" type="number" class="form-control" value="3050"/>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Usuario</label>
-            <input id="user" class="form-control" value="SYSDBA"/>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">Password</label>
-            <input id="password" type="password" class="form-control" value="masterkey"/>
-          </div>
-        </div>
-
         <div class="row g-2 align-items-end mt-3">
-          <div class="col-md-10">
-            <label class="form-label">Ruta DB</label>
-            <input id="dbPath" class="form-control" readonly />
-          </div>
-          <div class="col-md-2">
-            <button id="btnTest" class="btn btn-primary w-100"><i class="bi bi-check-circle"></i> Probar</button>
+          <div class="col-md-4">
+            <label class="form-label">Número de empresa <small class="text-muted">(editable si no se detecta)</small></label>
+            <input id="companyNum" type="number" min="1" max="99" class="form-control" placeholder="Ej: 1"/>
+            <div class="form-text">Se llena automáticamente. Edítalo si elegiste FDB manualmente.</div>
           </div>
         </div>
+        <input id="dbPath" type="hidden" />
         <div class="mt-2 small text-muted" id="status"></div>
+        <div class="d-flex justify-content-end mt-3">
+          <button id="btnNextToImport" class="btn btn-success">Siguiente: Importación <i class="bi bi-arrow-right"></i></button>
+        </div>
       </div>
 
-      <div class="tab-pane fade show active" id="importacion" role="tabpanel" aria-labelledby="importacion-tab">
+      <div class="tab-pane fade" id="importacion" role="tabpanel" aria-labelledby="importacion-tab">
         <div class="alert alert-info">
-          <strong>Guía:</strong> Selecciona un archivo Excel con los datos de pedimentos. Mapea las columnas a los campos requeridos. Elige la política para duplicados y ejecuta la importación.
+          <strong>Paso 2:</strong> Selecciona un archivo Excel con los datos de pedimentos, mapea las columnas y ejecuta la importación.
         </div>
 
         <div class="row g-2 align-items-end">
@@ -99,51 +80,104 @@
         </div>
 
         <div class="row g-2 mt-3">
-          <div class="col-md-4">
+          <div class="col-md-6">
             <label class="form-label">Hoja</label>
-            <input id="sheetName" class="form-control" placeholder="Ej: Hoja1"/>
+            <input id="sheetName" class="form-control" placeholder="Ej: Hoja1, Pedimentos, Sheet1"/>
+            <div class="form-text">Nombre de la hoja del Excel que contiene los datos</div>
           </div>
-          <div class="col-md-8">
+          <div class="col-md-6">
             <label class="form-label">Política de duplicados</label>
             <select id="dupPolicy" class="form-select">
               <option value="reject" selected>Rechazar duplicados</option>
-              <option value="update">Actualizar si existe</option>
+              <option value="update">Actualizar existentes e insertar nuevos</option>
             </select>
             <div class="form-text">
-              <small><strong>Rechazar duplicados:</strong> Si un pedimento ya existe, se omite. <strong>Actualizar:</strong> Si existe, se actualiza con los nuevos datos.</small>
+              <small><strong>Rechazar:</strong> Omite registro si existe. <strong>Actualizar:</strong> Si existe actualiza cantidad/fecha; si no existe lo inserta y enlaza.</small>
             </div>
           </div>
         </div>
 
         <hr/>
 
-        <h5>Mapeo de columnas</h5>
-        <p class="text-muted">Ingresa los nombres exactos de las columnas en tu Excel.</p>
+        <h5>Mapeo de columnas <small class="text-muted">(campos requeridos *)</small></h5>
+        <p class="text-muted">Ingresa los nombres exactos de las columnas en tu Excel. Los valores por defecto coinciden con la plantilla.</p>
 
         <div class="row g-2">
-          <div class="col-md-3"><label class="form-label">CVE_ART</label><input id="mapCveArt" class="form-control" placeholder="Columna"/></div>
-          <div class="col-md-3"><label class="form-label">PEDIMENTO</label><input id="mapPed" class="form-control" placeholder="Columna"/></div>
-          <div class="col-md-3"><label class="form-label">CVE_ALM</label><input id="mapAlm" class="form-control" placeholder="Columna"/></div>
-          <div class="col-md-3"><label class="form-label">FCHADUANA</label><input id="mapFch" class="form-control" placeholder="Columna"/></div>
+          <div class="col-md-3">
+            <label class="form-label">CVE_ART *</label>
+            <input id="mapCveArt" class="form-control" placeholder="Ej: CVE_ART"/>
+            <div class="form-text"><small>Clave del artículo</small></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">PEDIMENTO *</label>
+            <input id="mapPed" class="form-control" placeholder="Ej: PEDIMENTO"/>
+            <div class="form-text"><small>Número de pedimento</small></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">CVE_ALM *</label>
+            <input id="mapAlm" class="form-control" placeholder="Ej: CVE_ALM"/>
+            <div class="form-text"><small>Clave de almacén</small></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">FCHADUANA *</label>
+            <input id="mapFch" class="form-control" placeholder="Ej: FCHADUANA"/>
+            <div class="form-text"><small>Fecha de aduana</small></div>
+          </div>
 
-          <div class="col-md-3"><label class="form-label">CANTIDAD</label><input id="mapCant" class="form-control" placeholder="Columna"/></div>
-          <div class="col-md-3"><label class="form-label">PEDIMENTOSAT</label><input id="mapPedSat" class="form-control" placeholder="Columna"/></div>
-          <div class="col-md-3"><label class="form-label">REFER</label><input id="mapRefer" class="form-control" placeholder="Columna"/></div>
-          <div class="col-md-3"><label class="form-label">CVE_CPTO</label><input id="mapCpto" class="form-control" placeholder="Columna"/></div>
-          <div class="col-md-3"><label class="form-label">NUM_MOV</label><input id="mapNumMov" class="form-control" placeholder="Columna"/></div>
+          <div class="col-md-3">
+            <label class="form-label">CANTIDAD *</label>
+            <input id="mapCant" class="form-control" placeholder="Ej: CANTIDAD"/>
+            <div class="form-text"><small>Cantidad (> 0)</small></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">PEDIMENTOSAT</label>
+            <input id="mapPedSat" class="form-control" placeholder="Ej: PEDIMENTOSAT"/>
+            <div class="form-text"><small>Pedimento SAT (opcional)</small></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">REFER *</label>
+            <input id="mapRefer" class="form-control" placeholder="Ej: REFER"/>
+            <div class="form-text"><small>Referencia</small></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">CVE_CPTO *</label>
+            <input id="mapCpto" class="form-control" placeholder="Ej: CVE_CPTO"/>
+            <div class="form-text"><small>Clave de concepto</small></div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">NUM_MOV</label>
+            <input id="mapNumMov" class="form-control" placeholder="Ej: NUM_MOV"/>
+            <div class="form-text"><small>Número de movimiento (opcional)</small></div>
+          </div>
         </div>
 
         <div class="d-flex gap-2 mt-3">
-          <button id="btnRun" class="btn btn-success"><i class="bi bi-play-circle"></i> Ejecutar</button>
+          <button id="btnRun" class="btn btn-success"><i class="bi bi-play-circle"></i> Ejecutar Importación</button>
           <button id="btnInstallUpdate" class="btn btn-outline-dark d-none"><i class="bi bi-download"></i> Instalar actualización</button>
+          <button id="btnClearLog" class="btn btn-outline-secondary ms-auto"><i class="bi bi-trash"></i> Limpiar log</button>
         </div>
 
-        <pre class="mt-3 p-2 bg-white border rounded" id="log" style="height: 240px; overflow:auto;"></pre>
+        <div class="mt-3">
+          <label class="form-label d-flex align-items-center gap-2">
+            <span>Registro de actividad</span>
+            <button
+              type="button"
+              class="btn btn-link p-0 text-decoration-none"
+              data-bs-toggle="tooltip"
+              data-bs-placement="top"
+              data-bs-html="true"
+              title="Proceso masivo: lee el Excel fila por fila; valida campos; inserta o actualiza LTPD segun politica; busca/vincula MINVE; registra errores por fila y resume resultados al final.">
+              <i class="bi bi-info-circle"></i>
+            </button>
+          </label>
+          <pre class="p-2 bg-white border rounded" id="log" style="height: 240px; overflow:auto; font-size: 0.85rem;"></pre>
+        </div>
       </div>
     </div>
   </div>
 
   <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../node_modules/xlsx/dist/xlsx.full.min.js"></script>
   <script src="./renderer.js"></script>
 </body>
 </html>
